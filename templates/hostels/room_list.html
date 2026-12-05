@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Rooms{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="d-flex justify-content-between mb-3">
+        <h2>Rooms</h2>
+
+        <a href="{% url 'room_create' %}"
+           class="btn btn-success">
+            Add Room
+        </a>
+    </div>
+
+    {% for room in rooms %}
+
+    <div class="card mb-3">
+        <div class="card-body">
+
+            <h5>Room {{ room.room_number }}</h5>
+
+            <p>
+                <strong>Hostel:</strong>
+                {{ room.hostel.name }}
+            </p>
+
+            <p>
+                <strong>Type:</strong>
+                {{ room.get_room_type_display }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                {{ room.get_status_display }}
+            </p>
+
+            <a href="{% url 'room_detail' room.pk %}"
+               class="btn btn-primary">
+                View
+            </a>
+
+        </div>
+    </div>
+
+    {% empty %}
+        <p>No rooms found.</p>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

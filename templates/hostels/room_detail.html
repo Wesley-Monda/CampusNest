@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+    <h2>Room {{ room.room_number }}</h2>
+
+    <p>
+        <strong>Hostel:</strong>
+        {{ room.hostel.name }}
+    </p>
+
+    <p>
+        <strong>Type:</strong>
+        {{ room.get_room_type_display }}
+    </p>
+
+    <p>
+        <strong>Status:</strong>
+        {{ room.get_status_display }}
+    </p>
+
+    <a href="{% url 'room_update' room.pk %}"
+       class="btn btn-warning">
+        Edit
+    </a>
+
+    <a href="{% url 'room_delete' room.pk %}"
+       class="btn btn-danger">
+        Delete
+    </a>
+
+</div>
+
+{% endblock %}

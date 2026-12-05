@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}CampusNest{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="auth-card p-4 p-md-5">
+      {% if user.is_authenticated %}
+        <p class="text-uppercase text-secondary fw-semibold mb-2" style="letter-spacing: 0.08em;">Your account</p>
+        <h1 class="display-6 mb-3">Welcome, {{ user.username }}.</h1>
+        {% if profile %}
+          <p class="lead mb-4">You are registered as a <strong>{{ profile.get_role_display }}</strong>.</p>
+        {% else %}
+          <p class="lead mb-4">Your login works. A profile has not been attached to this account yet.</p>
+        {% endif %}
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-secondary">Log out</button>
+        </form>
+      {% else %}
+        <p class="text-uppercase text-secondary fw-semibold mb-2" style="letter-spacing: 0.08em;">Student housing</p>
+        <h1 class="display-5 mb-3">Find a room. List a hostel.</h1>
+        <p class="lead mb-4">CampusNest is where students reserve rooms and hostel owners manage their listings.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-cn" href="{% url 'register' %}">Create account</a>
+          <a class="btn btn-outline-secondary" href="{% url 'login' %}">Log in</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

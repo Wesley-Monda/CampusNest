@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ hostel.name }}{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>{{ hostel.name }}</h2>
+
+    {% if hostel.image %}
+        <img src="{{ hostel.image.url }}"
+             class="img-fluid mb-3">
+    {% endif %}
+
+    <p>{{ hostel.description }}</p>
+
+    <p><strong>Location:</strong> {{ hostel.location }}</p>
+
+    <p>
+        <strong>Price:</strong>
+        KES {{ hostel.price_per_month }}
+    </p>
+
+    <p>
+        <strong>Available Rooms:</strong>
+        {{ hostel.available_rooms }}
+    </p>
+
+    <a href="{% url 'hostel_update' hostel.pk %}"
+       class="btn btn-warning">
+        Edit
+    </a>
+
+    <a href="{% url 'hostel_delete' hostel.pk %}"
+       class="btn btn-danger">
+        Delete
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Hostels{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between mb-3">
+        <h2>Available Hostels</h2>
+
+        {% if user.is_authenticated %}
+        <a href="{% url 'hostel_create' %}" class="btn btn-success">
+            Add Hostel
+        </a>
+        {% endif %}
+    </div>
+
+    {% for hostel in hostels %}
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h4>{{ hostel.name }}</h4>
+
+                <p>{{ hostel.location }}</p>
+
+                <p>
+                    KES {{ hostel.price_per_month }}
+                </p>
+
+                <a href="{% url 'hostel_detail' hostel.pk %}"
+                   class="btn btn-primary">
+                    View Details
+                </a>
+            </div>
+        </div>
+
+    {% empty %}
+
+        <p>No hostels available.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

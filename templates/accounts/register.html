@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Create account · CampusNest{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="auth-card p-4 p-md-5">
+      <h1 class="h2 mb-2">Create your account</h1>
+      <p class="text-secondary mb-4">Register as a student looking for a room, or as a hostel owner listing one.</p>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}
+          {% if form.username.help_text %}<div class="form-text">{{ form.username.help_text }}</div>{% endif %}
+          {% for error in form.username.errors %}
+            <div class="invalid-feedback d-block">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>
+          {{ form.email }}
+          {% for error in form.email.errors %}
+            <div class="invalid-feedback d-block">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.password1.id_for_label }}">Password</label>
+          {{ form.password1 }}
+          {% if form.password1.help_text %}<div class="form-text">{{ form.password1.help_text }}</div>{% endif %}
+          {% for error in form.password1.errors %}
+            <div class="invalid-feedback d-block">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label" for="{{ form.password2.id_for_label }}">Confirm password</label>
+          {{ form.password2 }}
+          {% for error in form.password2.errors %}
+            <div class="invalid-feedback d-block">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <fieldset class="mb-4">
+          <legend class="form-label fs-6">{{ form.role.label }}</legend>
+          <div class="d-grid gap-2">
+            {% for radio in form.role %}
+              <label class="role-option">
+                {{ radio.tag }}
+                <span>{{ radio.choice_label }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          {% for error in form.role.errors %}
+            <div class="invalid-feedback d-block">{{ error }}</div>
+          {% endfor %}
+        </fieldset>
+
+        <button type="submit" class="btn btn-cn w-100">Create account</button>
+      </form>
+
+      <p class="text-center mt-4 mb-0">
+        Already registered? <a href="{% url 'login' %}">Log in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

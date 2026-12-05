@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Hostel{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Delete Hostel</h2>
+
+    <p>
+        Are you sure you want to delete
+        "{{ hostel.name }}"?
+    </p>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        <button type="submit"
+                class="btn btn-danger">
+            Confirm Delete
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}
