@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="d-flex justify-content-between">
+
+        <h2>My Reservations</h2>
+
+        <a href="{% url 'reservation_create' %}"
+           class="btn btn-success">
+            New Reservation
+        </a>
+
+    </div>
+
+    <hr>
+
+    {% for reservation in reservations %}
+
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h5>
+                    Room {{ reservation.room.room_number }}
+                </h5>
+
+                <p>
+                    Hostel:
+                    {{ reservation.room.hostel.name }}
+                </p>
+
+                <p>
+                    Status:
+                    {{ reservation.get_status_display }}
+                </p>
+
+                <a href="{% url 'reservation_detail' reservation.pk %}"
+                   class="btn btn-primary">
+                    View
+                </a>
+
+            </div>
+        </div>
+
+    {% empty %}
+
+        <p>No reservations found.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

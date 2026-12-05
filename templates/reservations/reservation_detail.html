@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+    <h2>Reservation Details</h2>
+
+    <p>
+        Room:
+        {{ reservation.room.room_number }}
+    </p>
+
+    <p>
+        Hostel:
+        {{ reservation.room.hostel.name }}
+    </p>
+
+    <p>
+        Booking Date:
+        {{ reservation.booking_date }}
+    </p>
+
+    <p>
+        Status:
+        {{ reservation.get_status_display }}
+    </p>
+
+    <a
+        href="{% url 'reservation_update' reservation.pk %}"
+        class="btn btn-warning">
+        Update Status
+    </a>
+
+</div>
+
+{% endblock %}
