@@ -1,0 +1,71 @@
+<section class="cn-surface-card p-3 p-md-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex align-items-center gap-2">
+      <h2 class="h4 mb-0">{{ title }}</h2>
+    </div>
+    <span class="badge rounded-pill {{ count_badge_class|default:'text-bg-secondary' }} px-3 py-2">
+      {{ reservations|length }}
+    </span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Student</th>
+          <th>Hostel</th>
+          <th>Room</th>
+          <th>Booking Date</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for reservation in reservations %}
+          <tr>
+            <td class="fw-medium">{{ reservation.student.username }}</td>
+            <td>{{ reservation.room.hostel.name }}</td>
+            <td>{{ reservation.room.room_number }}</td>
+            <td class="text-muted small">{{ reservation.booking_date }}</td>
+            <td>
+              {% if reservation.status == "pending" %}
+                <span class="badge rounded-pill bg-warning text-dark px-3 py-2">Pending</span>
+              {% elif reservation.status == "approved" %}
+                <span class="badge rounded-pill bg-success px-3 py-2">Approved</span>
+              {% else %}
+                <span class="badge rounded-pill bg-danger px-3 py-2">Rejected</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                {% if show_actions %}
+                  <form method="post" action="{% url 'reservation_approve' reservation.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-cn">
+                      <i class="bi bi-check-lg me-1"></i>Approve
+                    </button>
+                  </form>
+                  <form method="post" action="{% url 'reservation_reject' reservation.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                      <i class="bi bi-x-lg me-1"></i>Reject
+                    </button>
+                  </form>
+                {% endif %}
+                <a href="{% url 'reservation_detail' reservation.pk %}" class="btn btn-sm btn-outline-secondary">
+                  Details
+                </a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">
+              {{ empty_message }}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,172 +1,242 @@
 <!DOCTYPE html>
 <html lang="en">
+{% load static %}
 
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}CampusNest{% endblock %}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Source+Sans+3:wght@400;600;700&display=swap"
-    rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <style>
-    :root {
-      --cn-ink: #1c2b24;
-      --cn-green: #1f4d3a;
-      --cn-green-deep: #16382b;
-      --cn-clay: #c46b4a;
-      --cn-cream: #f4efe6;
-      --cn-card: #fffdf8;
-    }
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    body {
-      min-height: 100vh;
-      color: var(--cn-ink);
-      background:
-        radial-gradient(circle at top left, rgba(196, 107, 74, 0.16), transparent 32rem),
-        var(--cn-cream);
-      font-family: "Source Sans 3", sans-serif;
-    }
+    <title>{% block title %}CampusNest{% endblock %}</title>
 
-    h1,
-    h2,
-    .navbar-brand {
-      font-family: Fraunces, serif;
-      letter-spacing: -0.03em;
-    }
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Source+Sans+3:wght@400;600;700&display=swap"
+        rel="stylesheet">
 
-    .navbar {
-      background: var(--cn-green-deep);
-    }
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
 
-    .navbar-brand,
-    .navbar .nav-link,
-    .navbar .navbar-text {
-      color: #f7f3ea;
-    }
+    <!-- Bootstrap Icons -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    .navbar .nav-link:hover,
-    .navbar .nav-link:focus {
-      color: #fff;
-    }
-
-    .navbar-toggler {
-      border-color: rgba(247, 243, 234, 0.45);
-    }
-
-    .navbar-toggler-icon {
-      filter: invert(1);
-    }
-
-    .btn-cn {
-      background: var(--cn-green);
-      border-color: var(--cn-green);
-      color: #fff;
-    }
-
-    .btn-cn:hover,
-    .btn-cn:focus {
-      background: var(--cn-green-deep);
-      border-color: var(--cn-green-deep);
-      color: #fff;
-    }
-
-    .auth-card {
-      background: var(--cn-card);
-      border: 1px solid rgba(28, 43, 36, 0.08);
-      border-radius: 1.25rem;
-      box-shadow: 0 18px 50px rgba(22, 56, 43, 0.08);
-    }
-
-    .role-option {
-      display: flex;
-      gap: 0.75rem;
-      align-items: center;
-      padding: 0.85rem 1rem;
-      border: 1px solid rgba(28, 43, 36, 0.15);
-      border-radius: 0.85rem;
-      background: #fff;
-      cursor: pointer;
-    }
-
-    .role-option:has(input:checked) {
-      border-color: var(--cn-green);
-      background: rgba(31, 77, 58, 0.08);
-    }
-
-    .helptext,
-    .form-text {
-      display: block;
-      margin-top: 0.35rem;
-      color: #5d6b64;
-      font-size: 0.875rem;
-    }
-
-    .helptext ul {
-      margin-bottom: 0;
-      padding-left: 1.1rem;
-    }
-  </style>
+    <!-- Custom CSS -->
+    <link
+        rel="stylesheet"
+        href="{% static 'css/style.css' %}">
 </head>
 
 <body>
-  <nav class="navbar navbar-expand-md mb-4">
-    <div class="container">
-      <a class="navbar-brand" href="{% url 'home' %}">CampusNest</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="mainNav">
-        <div class="ms-auto d-flex flex-column flex-md-row align-items-md-center gap-2 py-3 py-md-0">
-          {% if user.is_authenticated %}
 
-          <a class="nav-link" href="{% url 'hostel_list' %}">
-            Hostels
-          </a>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
 
-          <a class="nav-link" href="{% url 'room_list' %}">Rooms</a>
+        <div class="container">
 
-          <a class="nav-link" href="{% url 'reservation_list' %}">Reservations</a>
+            <a class="navbar-brand fw-bold" href="{% url 'home' %}">
+                <i class="bi bi-building"></i>
+                CampusNest
+            </a>
 
-          <span class="navbar-text">
-            {{ user.username }}
-          </span>
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNav"
+                aria-controls="mainNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
 
-          <form method="post" action="{% url 'logout' %}" class="m-0">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-outline-light btn-sm">
-              Log out
+                <span class="navbar-toggler-icon"></span>
+
             </button>
-          </form>
 
-          {% else %}
-          <a class="nav-link" href="{% url 'login' %}">Log in</a>
-          <a class="btn btn-cn btn-sm" href="{% url 'register' %}">Create account</a>
-          {% endif %}
+            <div
+                class="collapse navbar-collapse"
+                id="mainNav">
+
+                {% if user.is_authenticated %}
+
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link"
+                            href="{% url 'dashboard' %}">
+
+                            <i class="bi bi-speedometer2"></i>
+                            Dashboard
+
+                        </a>
+
+                    </li>
+
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link"
+                            href="{% url 'hostel_list' %}">
+
+                            <i class="bi bi-building"></i>
+                            Hostels
+
+                        </a>
+
+                    </li>
+
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link"
+                            href="{% url 'room_list' %}">
+
+                            <i class="bi bi-door-open"></i>
+                            Rooms
+
+                        </a>
+
+                    </li>
+
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link"
+                            href="{% url 'reservation_list' %}">
+
+                            <i class="bi bi-calendar-check"></i>
+                            Reservations
+
+                        </a>
+
+                    </li>
+
+                    <li class="nav-item ms-lg-3">
+
+                        <span class="navbar-text">
+
+                            <i class="bi bi-person-circle"></i>
+                            {{ user.username }}
+
+                        </span>
+
+                    </li>
+
+                    <li class="nav-item ms-lg-2">
+
+                        <form
+                            method="post"
+                            action="{% url 'logout' %}"
+                            class="m-0">
+
+                            {% csrf_token %}
+
+                            <button
+                                type="submit"
+                                class="btn btn-outline-light btn-sm">
+
+                                <i class="bi bi-box-arrow-right"></i>
+                                Logout
+
+                            </button>
+
+                        </form>
+
+                    </li>
+
+                </ul>
+
+                {% else %}
+
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                    <li class="nav-item">
+
+                        <a
+                            href="{% url 'login' %}"
+                            class="btn btn-outline-light me-2">
+
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            Log In
+
+                        </a>
+
+                    </li>
+
+                    <li class="nav-item">
+
+                        <a
+                            href="{% url 'register' %}"
+                            class="btn btn-cn">
+
+                            <i class="bi bi-person-plus"></i>
+                            Create Account
+
+                        </a>
+
+                    </li>
+
+                </ul>
+
+                {% endif %}
+
+            </div>
+
         </div>
-      </div>
-    </div>
-  </nav>
 
-  <main class="container pb-5">
+    </nav>
+
+    <!-- Alerts -->
+
     {% if messages %}
-    <div class="row justify-content-center">
-      <div class="col-lg-8">
+
+    <div class="container mt-3">
+
         {% for message in messages %}
-        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-          {{ message }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+
+        <div
+            class="alert alert-{{ message.tags }} alert-dismissible fade show"
+            role="alert">
+
+            {{ message }}
+
+            <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Close">
+
+            </button>
+
         </div>
+
         {% endfor %}
-      </div>
+
     </div>
+
     {% endif %}
-    {% block content %}{% endblock %}
-  </main>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Main Content -->
+
+    <main class="container py-4">
+
+        {% block content %}
+
+        {% endblock %}
+
+    </main>
+
+    <!-- Bootstrap JS -->
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
 </body>
 
 </html>

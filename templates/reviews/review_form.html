@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Write a Review — CampusNest{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 680px;">
+    <div class="card cn-surface-card">
+        <div class="card-body p-4 p-md-5">
+            <h2 class="mb-1">Leave a Review</h2>
+            <p class="text-muted mb-4">Share your experience to help fellow students choose a great hostel.</p>
+
+            <form method="post" class="cn-review-form" data-submit-guard>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold d-block">Rating</label>
+
+                    {{ form.rating }}
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-2"
+                         data-star-rating
+                         role="radiogroup"
+                         aria-label="Rating from 1 to 5 stars">
+                        <button type="button" class="cn-star-btn" data-rating-value="1" aria-label="1 star">
+                            <i class="bi bi-star"></i>
+                        </button>
+                        <button type="button" class="cn-star-btn" data-rating-value="2" aria-label="2 stars">
+                            <i class="bi bi-star"></i>
+                        </button>
+                        <button type="button" class="cn-star-btn" data-rating-value="3" aria-label="3 stars">
+                            <i class="bi bi-star"></i>
+                        </button>
+                        <button type="button" class="cn-star-btn" data-rating-value="4" aria-label="4 stars">
+                            <i class="bi bi-star"></i>
+                        </button>
+                        <button type="button" class="cn-star-btn" data-rating-value="5" aria-label="5 stars">
+                            <i class="bi bi-star"></i>
+                        </button>
+                        <span class="ms-2 small text-muted fw-medium" data-rating-label>
+                            Select a rating (1–5 stars)
+                        </span>
+                    </div>
+
+                    {% if form.rating.errors %}
+                    <div class="text-danger small mt-1">{{ form.rating.errors }}</div>
+                    {% endif %}
+                </div>
+
+                {% for field in form %}
+                    {% if field.name != "rating" %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label fw-semibold d-block">
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <div class="form-text">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% if field.errors %}
+                        <div class="text-danger small mt-1">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <button type="submit"
+                            class="btn btn-cn"
+                            data-loading-text="Posting Review...">
+                        <i class="bi bi-send me-1"></i> Submit Review
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/star-rating.js' %}"></script>
+<script src="{% static 'js/form-guard.js' %}"></script>
+{% endblock %}

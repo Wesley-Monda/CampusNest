@@ -1,25 +1,96 @@
 {% extends 'base.html' %}
 
+{% block title %}
+    {% if object %}Update Reservation{% else %}New Reservation{% endif %} — CampusNest
+{% endblock %}
+
 {% block content %}
+<div class="container py-4" style="max-width: 680px;">
 
-<div class="container">
+    <div class="mb-3">
+        <a href="{% if user.profile.role == 'hostel_owner' %}{% url 'owner_reservation_list' %}{% else %}{% url 'reservation_list' %}{% endif %}"
+           class="text-decoration-none small fw-semibold"
+           style="color: var(--cn-green);">
+            ← Back to Reservations
+        </a>
+    </div>
 
-    <h2>Reservation Form</h2>
+    <div class="card cn-surface-card">
+        <div class="card-body p-4 p-md-5">
 
-    <form method="post">
+            <div class="mb-4">
+                <h1 class="h2 mb-1">
+                    {% if object %}Update Reservation{% else %}Reserve a Room{% endif %}
+                </h1>
+                <p class="text-muted mb-0">
+                    {% if object %}
+                        Review and update the status for this student booking request.
+                    {% else %}
+                        Select an available hostel room to submit your reservation request.
+                    {% endif %}
+                </p>
+            </div>
 
-        {% csrf_token %}
+            {% if object %}
+            <div class="p-3 mb-4 rounded-3 bg-light border">
+                <div class="row g-2 small">
+                    <div class="col-sm-4">
+                        <span class="text-muted d-block">Student</span>
+                        <strong>{{ object.student.username }}</strong>
+                    </div>
+                    <div class="col-sm-4">
+                        <span class="text-muted d-block">Hostel</span>
+                        <strong>{{ object.room.hostel.name }}</strong>
+                    </div>
+                    <div class="col-sm-4">
+                        <span class="text-muted d-block">Room</span>
+                        <strong>{{ object.room.room_number }}</strong>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
 
-        {{ form.as_p }}
+            <form method="post" novalidate>
+                {% csrf_token %}
 
-        <button
-            type="submit"
-            class="btn btn-success">
-            Save
-        </button>
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
 
-    </form>
+                {% for field in form %}
+                <div class="mb-3">
+                    <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                        {{ field.label }}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}
+                    <div class="form-text">{{ field.help_text }}</div>
+                    {% endif %}
+                    {% if field.errors %}
+                    <div class="text-danger small mt-1">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <hr class="my-4">
+
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                    <a href="{% if user.profile.role == 'hostel_owner' %}{% url 'owner_reservation_list' %}{% else %}{% url 'reservation_list' %}{% endif %}"
+                       class="btn btn-outline-secondary px-4">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-cn px-4">
+                        <i class="bi bi-check-lg me-1"></i>
+                        {% if object %}Save Changes{% else %}Submit Reservation{% endif %}
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
 
 </div>
-
 {% endblock %}

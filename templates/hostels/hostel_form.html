@@ -1,27 +1,118 @@
 {% extends 'base.html' %}
 
-{% block title %}Hostel Form{% endblock %}
+{% block title %}
+    {% if object %}Edit Hostel{% else %}Add Hostel{% endif %} — CampusNest
+{% endblock %}
 
 {% block content %}
+<div class="container py-4" style="max-width: 760px;">
 
-<div class="container mt-4">
+    <div class="mb-3">
+        <a href="{% url 'hostel_list' %}"
+           class="text-decoration-none small fw-semibold"
+           style="color: var(--cn-green);">
+            ← Back to Hostels
+        </a>
+    </div>
 
-    <h2>Hostel Form</h2>
+    <div class="card cn-surface-card">
+        <div class="card-body p-4 p-md-5">
 
-    <form method="post"
-          enctype="multipart/form-data">
+            <div class="mb-4">
+                <h1 class="h2 mb-1">
+                    {% if object %}Edit Hostel{% else %}Add New Hostel{% endif %}
+                </h1>
+                <p class="text-muted mb-0">
+                    Provide accurate details so students can discover and book rooms easily.
+                </p>
+            </div>
 
-        {% csrf_token %}
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
 
-        {{ form.as_p }}
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
 
-        <button type="submit"
-                class="btn btn-success">
-            Save
-        </button>
+                <div class="mb-3">
+                    <label for="{{ form.name.id_for_label }}" class="form-label fw-semibold">
+                        Hostel Name
+                    </label>
+                    {{ form.name }}
+                    {% if form.name.errors %}
+                    <div class="text-danger small mt-1">{{ form.name.errors }}</div>
+                    {% endif %}
+                </div>
 
-    </form>
+                <div class="mb-3">
+                    <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">
+                        Description
+                    </label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                    <div class="text-danger small mt-1">{{ form.description.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-5">
+                        <label for="{{ form.location.id_for_label }}" class="form-label fw-semibold">
+                            Location
+                        </label>
+                        {{ form.location }}
+                        {% if form.location.errors %}
+                        <div class="text-danger small mt-1">{{ form.location.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="{{ form.price_per_month.id_for_label }}" class="form-label fw-semibold">
+                            Price per Month (KES)
+                        </label>
+                        {{ form.price_per_month }}
+                        {% if form.price_per_month.errors %}
+                        <div class="text-danger small mt-1">{{ form.price_per_month.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="{{ form.available_rooms.id_for_label }}" class="form-label fw-semibold">
+                            Available Rooms
+                        </label>
+                        {{ form.available_rooms }}
+                        {% if form.available_rooms.errors %}
+                        <div class="text-danger small mt-1">{{ form.available_rooms.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="{{ form.image.id_for_label }}" class="form-label fw-semibold">
+                        Hostel Photo
+                    </label>
+                    {{ form.image }}
+                    {% if form.image.errors %}
+                    <div class="text-danger small mt-1">{{ form.image.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                    <a href="{% url 'hostel_list' %}" class="btn btn-outline-secondary px-4">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-cn px-4">
+                        <i class="bi bi-check-lg me-1"></i> Save Hostel
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
 
 </div>
-
 {% endblock %}

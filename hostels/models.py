@@ -54,6 +54,11 @@ class Room(models.Model):
         choices=Status.choices,
         default=Status.AVAILABLE,
     )
+    image = models.ImageField(
+        upload_to="rooms/",
+        blank=True,
+        null=True,
+     )
 
     class Meta:
         ordering = ["hostel", "room_number"]

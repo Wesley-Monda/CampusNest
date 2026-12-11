@@ -1,36 +1,116 @@
 {% extends 'base.html' %}
 
+{% block title %}Room {{ room.room_number }} — {{ room.hostel.name }} — CampusNest{% endblock %}
+
 {% block content %}
+<div class="container py-4" style="max-width: 860px;">
 
-<div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <a href="{% url 'room_list' %}"
+           class="text-decoration-none small fw-semibold"
+           style="color: var(--cn-green);">
+            ← Back to Rooms
+        </a>
 
-    <h2>Room {{ room.room_number }}</h2>
+        <a href="{% url 'hostel_detail' room.hostel.pk %}"
+           class="text-decoration-none small fw-semibold"
+           style="color: var(--cn-green);">
+            View {{ room.hostel.name }} →
+        </a>
+    </div>
 
-    <p>
-        <strong>Hostel:</strong>
-        {{ room.hostel.name }}
-    </p>
+    <div class="card cn-surface-card overflow-hidden">
+        {% if room.image %}
+        <img
+            src="{{ room.image.url }}"
+            alt="Room {{ room.room_number }} at {{ room.hostel.name }}"
+            class="w-100"
+            style="max-height: 400px; object-fit: cover;">
+        {% else %}
+        <div class="bg-light d-flex flex-column align-items-center justify-content-center border-bottom text-muted"
+             style="height: 260px;">
+            <i class="bi bi-door-open fs-1 mb-2"></i>
+            <small>No room photo available</small>
+        </div>
+        {% endif %}
 
-    <p>
-        <strong>Type:</strong>
-        {{ room.get_room_type_display }}
-    </p>
+        <div class="card-body p-4 p-md-5">
 
-    <p>
-        <strong>Status:</strong>
-        {{ room.get_status_display }}
-    </p>
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">
+                        {{ room.hostel.name }}
+                    </span>
+                    <h1 class="h2 mb-0 mt-1">Room {{ room.room_number }}</h1>
+                </div>
 
-    <a href="{% url 'room_update' room.pk %}"
-       class="btn btn-warning">
-        Edit
-    </a>
+                {% if room.status == "available" %}
+                <span class="badge rounded-pill bg-success fs-6 px-3 py-2">Available</span>
+                {% elif room.status == "reserved" %}
+                <span class="badge rounded-pill bg-warning text-dark fs-6 px-3 py-2">Reserved</span>
+                {% else %}
+                <span class="badge rounded-pill bg-secondary fs-6 px-3 py-2">Occupied</span>
+                {% endif %}
+            </div>
 
-    <a href="{% url 'room_delete' room.pk %}"
-       class="btn btn-danger">
-        Delete
-    </a>
+            <hr class="my-4">
+
+            <div class="row g-4 mb-4">
+                <div class="col-sm-4">
+                    <div class="text-muted small">Hostel</div>
+                    <div class="fw-semibold fs-6">{{ room.hostel.name }}</div>
+                </div>
+
+                <div class="col-sm-4">
+                    <div class="text-muted small">Room Type</div>
+                    <div class="fw-semibold fs-6">{{ room.get_room_type_display }}</div>
+                </div>
+
+                <div class="col-sm-4">
+                    <div class="text-muted small">Monthly Rent</div>
+                    <div class="fw-semibold fs-6" style="color: var(--cn-green);">
+                        KES {{ room.hostel.price_per_month|floatformat:0 }} / month
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <a href="{% url 'hostel_detail' room.hostel.pk %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-building me-1"></i> Hostel Details
+                </a>
+
+                <div class="d-flex flex-wrap gap-2">
+                    {% if user == room.hostel.owner %}
+                    <a href="{% url 'room_update' room.pk %}" class="btn btn-cn">
+                        <i class="bi bi-pencil-square me-1"></i> Edit Room
+                    </a>
+                    <a href="{% url 'room_delete' room.pk %}" class="btn btn-outline-danger">
+                        <i class="bi bi-trash me-1"></i> Delete Room
+                    </a>
+                    {% endif %}
+
+                    {% if user.is_authenticated and user.profile.role == "student" %}
+                        {% if room.status == "available" %}
+                        <a href="{% url 'reservation_create' %}?room={{ room.id }}" class="btn btn-cn px-4">
+                            <i class="bi bi-calendar-plus me-1"></i> Reserve This Room
+                        </a>
+                        {% else %}
+                        <button type="button" class="btn btn-secondary" disabled>
+                            Currently {{ room.get_status_display }}
+                        </button>
+                        {% endif %}
+                    {% elif not user.is_authenticated %}
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-cn">
+                        Sign in to Reserve
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
 
 </div>
-
 {% endblock %}

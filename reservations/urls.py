@@ -5,6 +5,9 @@ from .views import (
     ReservationDetailView,
     ReservationCreateView,
     ReservationUpdateView,
+    OwnerReservationListView,
+    approve_reservation,
+    reject_reservation,
 )
 
 urlpatterns = [
@@ -21,6 +24,12 @@ urlpatterns = [
     ),
 
     path(
+        "owner/",
+        OwnerReservationListView.as_view(),
+        name="owner_reservation_list",
+    ),
+
+    path(
         "<int:pk>/",
         ReservationDetailView.as_view(),
         name="reservation_detail",
@@ -30,5 +39,17 @@ urlpatterns = [
         "<int:pk>/update/",
         ReservationUpdateView.as_view(),
         name="reservation_update",
+    ),
+
+    path(
+        "<int:pk>/approve/",
+        approve_reservation,
+        name="reservation_approve",
+    ),
+
+    path(
+        "<int:pk>/reject/",
+        reject_reservation,
+        name="reservation_reject",
     ),
 ]

@@ -1,55 +1,107 @@
 {% extends 'base.html' %}
 
+{% block title %}
+    {% if user.profile.role == "student" %}My Reservations{% else %}Reservation Requests{% endif %} — CampusNest
+{% endblock %}
+
 {% block content %}
+<div class="container py-4">
 
-<div class="container">
-
-    <div class="d-flex justify-content-between">
-
-        <h2>My Reservations</h2>
-
-        <a href="{% url 'reservation_create' %}"
-           class="btn btn-success">
-            New Reservation
-        </a>
-
-    </div>
-
-    <hr>
-
-    {% for reservation in reservations %}
-
-        <div class="card mb-3">
-            <div class="card-body">
-
-                <h5>
-                    Room {{ reservation.room.room_number }}
-                </h5>
-
-                <p>
-                    Hostel:
-                    {{ reservation.room.hostel.name }}
-                </p>
-
-                <p>
-                    Status:
-                    {{ reservation.get_status_display }}
-                </p>
-
-                <a href="{% url 'reservation_detail' reservation.pk %}"
-                   class="btn btn-primary">
-                    View
-                </a>
-
-            </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="mb-1">
+                {% if user.profile.role == "student" %}
+                    My Reservations
+                {% else %}
+                    Reservation Requests
+                {% endif %}
+            </h1>
+            <p class="text-muted mb-0">
+                {% if user.profile.role == "student" %}
+                    Track the status of your hostel room bookings and payments.
+                {% else %}
+                    Review and manage incoming student room requests.
+                {% endif %}
+            </p>
         </div>
 
-    {% empty %}
+        {% if user.profile.role == "student" %}
+        <a href="{% url 'hostel_list' %}" class="btn btn-cn">
+            <i class="bi bi-plus-circle me-1"></i> New Reservation
+        </a>
+        {% endif %}
+    </div>
 
-        <p>No reservations found.</p>
+    <div class="card cn-surface-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        {% if user.profile.role != "student" %}
+                        <th class="ps-4">Student</th>
+                        {% endif %}
+                        <th class="{% if user.profile.role == 'student' %}ps-4{% endif %}">Hostel</th>
+                        <th>Room</th>
+                        <th>Rent</th>
+                        <th>Booking Date</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Action</th>
+                    </tr>
+                </thead>
 
-    {% endfor %}
+                <tbody>
+                    {% for reservation in reservations %}
+                    <tr>
+                        {% if user.profile.role != "student" %}
+                        <td class="ps-4 fw-medium">{{ reservation.student.username }}</td>
+                        {% endif %}
+
+                        <td class="{% if user.profile.role == 'student' %}ps-4 fw-medium{% endif %}">
+                            {{ reservation.room.hostel.name }}
+                        </td>
+
+                        <td>{{ reservation.room.room_number }}</td>
+
+                        <td class="fw-semibold" style="color: var(--cn-green);">
+                            KES {{ reservation.room.hostel.price_per_month|floatformat:0 }}
+                        </td>
+
+                        <td class="text-muted small">{{ reservation.booking_date }}</td>
+
+                        <td>
+                            {% if reservation.status == "approved" %}
+                            <span class="badge rounded-pill bg-success px-3 py-2">Approved</span>
+                            {% elif reservation.status == "rejected" %}
+                            <span class="badge rounded-pill bg-danger px-3 py-2">Rejected</span>
+                            {% else %}
+                            <span class="badge rounded-pill bg-warning text-dark px-3 py-2">Pending</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-end pe-4">
+                            <a href="{% url 'reservation_detail' reservation.pk %}"
+                               class="btn btn-sm btn-cn">
+                                View
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+                            <p class="mb-3">No reservations found.</p>
+                            {% if user.profile.role == "student" %}
+                            <a href="{% url 'hostel_list' %}" class="btn btn-cn btn-sm">
+                                Browse Hostels
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 
 </div>
-
 {% endblock %}

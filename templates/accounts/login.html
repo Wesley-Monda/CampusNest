@@ -1,45 +1,110 @@
 {% extends "base.html" %}
 
-{% block title %}Log in · CampusNest{% endblock %}
+{% block title %}
+Log in · CampusNest
+{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-7 col-lg-5">
-    <div class="auth-card p-4 p-md-5">
-      <h1 class="h2 mb-2">Log in</h1>
-      <p class="text-secondary mb-4">Use the username and password from your CampusNest account.</p>
 
-      {% if form.non_field_errors %}
-        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
-      {% endif %}
+<div class="login-page">
 
-      <form method="post" novalidate>
-        {% csrf_token %}
-        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <div class="row justify-content-center w-100">
 
-        <div class="mb-3">
-          <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
-          {{ form.username }}
-          {% for error in form.username.errors %}
-            <div class="invalid-feedback d-block">{{ error }}</div>
-          {% endfor %}
+        <div class="col-md-7 col-lg-5">
+
+            <div class="auth-card p-4 p-md-5">
+
+                <h1 class="h2 mb-2">
+                    Welcome Back
+                </h1>
+
+                <p class="text-secondary mb-4">
+                    Find and reserve verified student accommodation across Kenya.
+                </p>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+
+                    {% csrf_token %}
+
+                    {% if next %}
+                        <input
+                            type="hidden"
+                            name="next"
+                            value="{{ next }}">
+                    {% endif %}
+
+                    <div class="mb-3">
+
+                        <label
+                            class="form-label"
+                            for="{{ form.username.id_for_label }}">
+
+                            Username
+
+                        </label>
+
+                        {{ form.username }}
+
+                        {% for error in form.username.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <label
+                            class="form-label"
+                            for="{{ form.password.id_for_label }}">
+
+                            Password
+
+                        </label>
+
+                        {{ form.password }}
+
+                        {% for error in form.password.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn btn-cn w-100">
+
+                        Log In
+
+                    </button>
+
+                </form>
+
+                <p class="text-center mt-4 mb-0">
+
+                    New here?
+
+                    <a href="{% url 'register' %}">
+                        Create an account
+                    </a>
+
+                </p>
+
+            </div>
+
         </div>
 
-        <div class="mb-4">
-          <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
-          {{ form.password }}
-          {% for error in form.password.errors %}
-            <div class="invalid-feedback d-block">{{ error }}</div>
-          {% endfor %}
-        </div>
-
-        <button type="submit" class="btn btn-cn w-100">Log in</button>
-      </form>
-
-      <p class="text-center mt-4 mb-0">
-        New here? <a href="{% url 'register' %}">Create an account</a>
-      </p>
     </div>
-  </div>
+
 </div>
+
 {% endblock %}

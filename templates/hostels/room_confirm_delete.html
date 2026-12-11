@@ -1,27 +1,43 @@
 {% extends 'base.html' %}
 
+{% block title %}Delete Room {{ room.room_number }} — CampusNest{% endblock %}
+
 {% block content %}
+<div class="container py-5" style="max-width: 580px;">
 
-<div class="container">
+    <div class="card cn-surface-card border-danger border-opacity-25">
+        <div class="card-body p-4 p-md-5 text-center">
 
-    <h2>Delete Room</h2>
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-danger bg-opacity-10 text-danger mb-3"
+                 style="width: 64px; height: 64px;">
+                <i class="bi bi-exclamation-triangle fs-2"></i>
+            </div>
 
-    <p>
-        Are you sure you want to delete
-        room {{ room.room_number }}?
-    </p>
+            <h1 class="h3 mb-2">Delete Room</h1>
 
-    <form method="post">
+            <p class="text-muted mb-3">
+                Are you sure you want to permanently delete
+                <strong class="text-dark">Room {{ room.room_number }}</strong>
+                at <strong class="text-dark">{{ room.hostel.name }}</strong>?
+            </p>
 
-        {% csrf_token %}
+            <div class="alert alert-warning text-start small mb-4">
+                <i class="bi bi-info-circle me-1"></i>
+                This action cannot be undone. Any student reservations associated with this room will also be permanently deleted.
+            </div>
 
-        <button type="submit"
-                class="btn btn-danger">
-            Confirm Delete
-        </button>
+            <form method="post" class="d-flex flex-wrap justify-content-center gap-2">
+                {% csrf_token %}
+                <a href="{% url 'room_detail' room.pk %}" class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+                <button type="submit" class="btn btn-danger px-4">
+                    <i class="bi bi-trash me-1"></i> Confirm Delete
+                </button>
+            </form>
 
-    </form>
+        </div>
+    </div>
 
 </div>
-
 {% endblock %}

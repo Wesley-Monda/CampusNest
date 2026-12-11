@@ -1,42 +1,205 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ hostel.name }}{% endblock %}
+{% block title %}{{ hostel.name }} — CampusNest{% endblock %}
 
 {% block content %}
+<div class="container py-4">
 
-<div class="container mt-4">
+    <div class="mb-3">
+        <a href="{% url 'hostel_list' %}"
+           class="text-decoration-none small fw-semibold"
+           style="color: var(--cn-green);">
+            ← Back to Hostels
+        </a>
+    </div>
 
-    <h2>{{ hostel.name }}</h2>
+    <div class="row g-4 align-items-start">
 
-    {% if hostel.image %}
-        <img src="{{ hostel.image.url }}"
-             class="img-fluid mb-3">
-    {% endif %}
+        <!-- LEFT COLUMN: PHOTO, OVERVIEW, ROOMS & REVIEWS -->
+        <div class="col-lg-8">
 
-    <p>{{ hostel.description }}</p>
+            <!-- HERO PHOTO & DESCRIPTION -->
+            <div class="card cn-surface-card overflow-hidden mb-4">
+                {% if hostel.image %}
+                <img
+                    src="{{ hostel.image.url }}"
+                    alt="{{ hostel.name }}"
+                    class="w-100"
+                    style="max-height: 400px; object-fit: cover;">
+                {% else %}
+                <div class="bg-light d-flex flex-column align-items-center justify-content-center border-bottom text-muted"
+                     style="height: 280px;">
+                    <i class="bi bi-building fs-1 mb-2"></i>
+                    <small>No hostel photo uploaded</small>
+                </div>
+                {% endif %}
 
-    <p><strong>Location:</strong> {{ hostel.location }}</p>
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <h1 class="h2 mb-1">{{ hostel.name }}</h1>
+                            <p class="text-muted mb-0">
+                                <i class="bi bi-geo-alt me-1"></i>{{ hostel.location }}
+                            </p>
+                        </div>
+                    </div>
 
-    <p>
-        <strong>Price:</strong>
-        KES {{ hostel.price_per_month }}
-    </p>
+                    <hr class="my-3">
 
-    <p>
-        <strong>Available Rooms:</strong>
-        {{ hostel.available_rooms }}
-    </p>
+                    <h5 class="mb-2">About this Hostel</h5>
+                    <p class="text-secondary mb-0" style="line-height: 1.7;">
+                        {{ hostel.description }}
+                    </p>
+                </div>
+            </div>
 
-    <a href="{% url 'hostel_update' hostel.pk %}"
-       class="btn btn-warning">
-        Edit
-    </a>
+            <!-- ROOMS IN THIS HOSTEL -->
+            <div class="card cn-surface-card mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">Rooms at {{ hostel.name }}</h4>
+                        {% if user == hostel.owner %}
+                        <a href="{% url 'room_create' %}" class="btn btn-sm btn-cn">
+                            <i class="bi bi-plus-lg me-1"></i> Add Room
+                        </a>
+                        {% endif %}
+                    </div>
 
-    <a href="{% url 'hostel_delete' hostel.pk %}"
-       class="btn btn-danger">
-        Delete
-    </a>
+                    {% if hostel.rooms.all %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Room</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for room in hostel.rooms.all %}
+                                <tr>
+                                    <td class="fw-semibold">Room {{ room.room_number }}</td>
+                                    <td>{{ room.get_room_type_display }}</td>
+                                    <td>
+                                        {% if room.status == "available" %}
+                                        <span class="badge rounded-pill bg-success px-3 py-2">Available</span>
+                                        {% elif room.status == "reserved" %}
+                                        <span class="badge rounded-pill bg-warning text-dark px-3 py-2">Reserved</span>
+                                        {% else %}
+                                        <span class="badge rounded-pill bg-secondary px-3 py-2">Occupied</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="{% url 'room_detail' room.pk %}" class="btn btn-sm btn-outline-secondary">
+                                            View Room
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No individual rooms listed for this hostel yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- STUDENT REVIEWS -->
+            <div class="card cn-surface-card">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h4 class="mb-0">Student Reviews</h4>
+
+                        {% if user.is_authenticated and user.profile.role == "student" %}
+                        <a href="{% url 'add_review' hostel.pk %}" class="btn btn-sm btn-cn">
+                            <i class="bi bi-star me-1"></i> Leave a Review
+                        </a>
+                        {% endif %}
+                    </div>
+
+                    {% for review in hostel.reviews.all %}
+                    <div class="p-3 rounded-3 bg-light border {% if not forloop.last %}mb-3{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong class="small">{{ review.student.username }}</strong>
+                            <span class="small fw-semibold text-warning">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                                {% endfor %}
+                                <span class="text-muted ms-1">({{ review.rating }}/5)</span>
+                            </span>
+                        </div>
+                        <p class="mb-0 text-secondary">{{ review.comment }}</p>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted mb-0">No reviews yet. Be the first student to share your experience!</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: SUMMARY & ACTIONS -->
+        <div class="col-lg-4">
+            <div class="card cn-surface-card sticky-top" style="top: 1.5rem;">
+                <div class="card-body p-4">
+                    <div class="text-muted small text-uppercase fw-semibold mb-1">Monthly Rent</div>
+                    <div class="d-flex align-items-baseline gap-1 mb-3">
+                        <span class="h2 fw-bold mb-0" style="color: var(--cn-green);">
+                            KES {{ hostel.price_per_month|floatformat:0 }}
+                        </span>
+                        <span class="text-muted">/ month</span>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted">Location</span>
+                        <span class="fw-semibold text-end">{{ hostel.location }}</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="text-muted">Available Rooms</span>
+                        <span class="badge rounded-pill {% if hostel.available_rooms > 0 %}bg-success{% else %}bg-secondary{% endif %} px-3 py-2">
+                            {{ hostel.available_rooms }} available
+                        </span>
+                    </div>
+
+                    {% if user.is_authenticated and user.profile.role == "student" %}
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'room_list' %}?hostel={{ hostel.name|urlencode }}" class="btn btn-cn">
+                            <i class="bi bi-door-open me-1"></i> Browse Available Rooms
+                        </a>
+                        <a href="{% url 'add_review' hostel.pk %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-star me-1"></i> Write a Review
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    {% if user == hostel.owner %}
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'hostel_update' hostel.pk %}" class="btn btn-cn">
+                            <i class="bi bi-pencil-square me-1"></i> Edit Hostel
+                        </a>
+                        <a href="{% url 'hostel_delete' hostel.pk %}" class="btn btn-outline-danger">
+                            <i class="bi bi-trash me-1"></i> Delete Hostel
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    {% if not user.is_authenticated %}
+                    <div class="d-grid">
+                        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-cn">
+                            Sign in to Reserve
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
 
 </div>
-
 {% endblock %}

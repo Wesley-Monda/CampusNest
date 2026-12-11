@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pay via M-Pesa — CampusNest{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 580px;">
+
+    <div class="mb-3">
+        <a href="{% url 'reservation_detail' reservation.pk %}"
+           class="text-decoration-none small fw-semibold"
+           style="color: var(--cn-green);">
+            ← Back to Reservation
+        </a>
+    </div>
+
+    <div class="card cn-surface-card">
+        <div class="card-body p-4 p-md-5">
+
+            <div class="mb-4">
+                <span class="badge rounded-pill bg-success mb-2 px-3 py-2">Lipa Na M-Pesa</span>
+                <h1 class="h2 mb-1">Complete Hostel Payment</h1>
+                <p class="text-muted mb-0">
+                    An M-Pesa STK Push prompt will be sent directly to your phone.
+                </p>
+            </div>
+
+            <div class="p-3 mb-4 rounded-3 bg-light border">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Hostel</span>
+                    <strong>{{ reservation.room.hostel.name }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Room</span>
+                    <strong>Room {{ reservation.room.room_number }} ({{ reservation.room.get_room_type_display }})</strong>
+                </div>
+                <hr class="my-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted">Amount to Pay</span>
+                    <span class="h4 fw-bold mb-0" style="color: var(--cn-green);">
+                        KES {{ amount|floatformat:0 }}
+                    </span>
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="mb-4">
+                    <label for="phone_number" class="form-label fw-semibold">
+                        Safaricom M-Pesa Number
+                    </label>
+                    <input
+                        type="tel"
+                        id="phone_number"
+                        name="phone_number"
+                        class="form-control form-control-lg"
+                        placeholder="e.g. 0712345678"
+                        required>
+                    <div class="form-text">
+                        Keep your phone unlocked to enter your M-Pesa PIN when prompted.
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-cn btn-lg">
+                        <i class="bi bi-phone me-1"></i> Pay KES {{ amount|floatformat:0 }} via M-Pesa
+                    </button>
+                    <a href="{% url 'reservation_detail' reservation.pk %}" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+<script src="{% static 'js/form-guard.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Reservation Requests — CampusNest{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+      <p class="text-uppercase text-muted small fw-semibold mb-1" style="letter-spacing: 0.08em;">
+        Hostel Owner
+      </p>
+      <h1 class="mb-0">Reservation Requests</h1>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">
+      <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+    </a>
+  </div>
+
+  {% include "reservations/_owner_reservation_table.html" with title="Pending" reservations=pending_reservations empty_message="No pending requests." show_actions=True count_badge_class="bg-warning text-dark" %}
+  {% include "reservations/_owner_reservation_table.html" with title="Approved" reservations=approved_reservations empty_message="No approved reservations." count_badge_class="bg-success" %}
+  {% include "reservations/_owner_reservation_table.html" with title="Rejected" reservations=rejected_reservations empty_message="No rejected reservations." count_badge_class="bg-danger" %}
+
+</div>
+{% endblock %}
